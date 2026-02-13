@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<style>
+body {
+    margin:0;
+    overflow:hidden;
+    font-family: 'Georgia', serif;
+    background:#6b0f1a;
+    background-image: radial-gradient(#8a1c2b 1px, transparent 1px);
+    background-size: 8px 8px;
+    color:white;
+}
+
+/* CENTER SCREEN */
+.screen {
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+/* BUTTERFLIES */
+.butterfly {
+    font-size:80px;
+    cursor:pointer;
+    animation:float 3s ease-in-out infinite;
+}
+
+.small-butterfly {
+    position:absolute;
+    font-size:50px;
+    cursor:pointer;
+    animation:fly 6s linear infinite;
+}
+
+@keyframes float {
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-20px)}
+}
+
+@keyframes fly {
+    0%{transform:translate(0,0)}
+    50%{transform:translate(200px,-150px)}
+    100%{transform:translate(-200px,100px)}
+}
+
+.fade {
+    animation:fadeout 1s forwards;
+}
+
+@keyframes fadeout {
+    to {opacity:0;}
+}
+
+/* TEXT POPUP */
+.popup {
+    font-size:28px;
+    text-align:center;
+    animation:fadein 1s forwards;
+}
+
+@keyframes fadein {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+
+/* BIRD */
+.bird {
+    font-size:70px;
+    position:absolute;
+    left:-100px;
+    cursor:pointer;
+    animation:birdFly 5s linear forwards;
+}
+
+@keyframes birdFly {
+    from {left:-100px;}
+    to {left:50%;}
+}
+
+/* LETTER */
+.letter {
+    background:white;
+    color:black;
+    padding:30px;
+    width:60%;
+    max-height:70%;
+    overflow:auto;
+    border-radius:10px;
+    box-shadow:0 0 30px rgba(0,0,0,0.6);
+}
+
+/* STICKERS */
+.sticker {
+    position:absolute;
+    font-size:60px;
+    cursor:grab;
+}
+</style>
+</head>
+
+<body>
+
+<div id="screen1" class="screen">
+    <div class="butterfly" onclick="nextScreen()">🦋</div>
+</div>
+
+<div id="screen2" class="screen" style="display:none;"></div>
+
+<div id="screen3" class="screen" style="display:none;"></div>
+
+<script>
+function nextScreen(){
+    document.getElementById("screen1").style.display="none";
+    let s2=document.getElementById("screen2");
+    s2.style.display="flex";
+
+    let count=0;
+
+    for(let i=0;i<3;i++){
+        let b=document.createElement("div");
+        b.innerHTML="🦋";
+        b.className="small-butterfly";
+        b.style.top=Math.random()*80+"%";
+        b.style.left=Math.random()*80+"%";
+        b.onclick=function(){
+            b.classList.add("fade");
+            count++;
+            if(count==3){
+                showPopup();
+            }
+        };
+        s2.appendChild(b);
+    }
+}
+
+function showPopup(){
+    let s2=document.getElementById("screen2");
+    s2.innerHTML="<div class='popup'>enlo hehehe ano ba next neto?</div>";
+    setTimeout(()=>{
+        s2.style.display="none";
+        showBird();
+    },3000);
+}
+
+function showBird(){
+    let s3=document.getElementById("screen3");
+    s3.style.display="flex";
+
+    let bird=document.createElement("div");
+    bird.innerHTML="🕊️📜";
+    bird.className="bird";
+    bird.onclick=function(){
+        showLetter();
+    };
+    s3.appendChild(bird);
+}
+
+function showLetter(){
+    let s3=document.getElementById("screen3");
+    s3.innerHTML="";
+
+    let letter=document.createElement("div");
+    letter.className="letter";
+    letter.innerHTML=`<h2>For You ❤️</h2>
+    <p>
+A year ago, our hearts began a journey I will forever cherish. Though miles may lie between us, you are never far from me — I carry you in every heartbeat. We’ve stumbled, we’ve laughed, and we’ve woven memories that time can never take away. Every moment we share feels like a dream gently unfolding, a promise of all the tomorrows waiting for us. 
+<br><br>
+You are my light in the darkness, my calm in every storm. You lift my heart when the rest of me feels heavy, and you remind me of all the reasons to keep believing. If you asked me how many times you’ve crossed my mind, I would say just once — because you came, and you never left. Every road I take, every dream I chase, leads me back to you.
+<br><br>
+No matter the distance, my love for you only grows deeper with each passing day. Thank you for loving me endlessly, for seeing me, and for standing by my side. I cannot imagine a future that does not include you. I pray that one day, I can give you everything your heart deserves.
+</p>`;
+    s3.appendChild(letter);
+
+    createSticker("💐",50,50);
+    createSticker("🥔",200,100);
+    createSticker("🍫",350,150);
+    createSticker("❤️",500,80);
+}
+
+function createSticker(icon,x,y){
+    let s=document.createElement("div");
+    s.innerHTML=icon;
+    s.className="sticker";
+    s.style.left=x+"px";
+    s.style.top=y+"px";
+    document.body.appendChild(s);
+
+    s.onmousedown=function(e){
+        let shiftX=e.clientX - s.getBoundingClientRect().left;
+        let shiftY=e.clientY - s.getBoundingClientRect().top;
+
+        function moveAt(pageX,pageY){
+            s.style.left=pageX - shiftX+"px";
+            s.style.top=pageY - shiftY+"px";
+        }
+
+        function onMouseMove(e){
+            moveAt(e.pageX,e.pageY);
+        }
+
+        document.addEventListener("mousemove",onMouseMove);
+
+        document.onmouseup=function(){
+            document.removeEventListener("mousemove",onMouseMove);
+            document.onmouseup=null;
+        };
+    };
+
+    s.ondragstart=function(){
+        return false;
+    };
+}
+</script>
+
+</body>
+</html>
+
